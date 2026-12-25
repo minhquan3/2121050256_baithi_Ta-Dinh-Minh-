@@ -1,0 +1,138 @@
+@model BaiThiCdr.ViewModels.StudentIndexViewModel
+
+<div class="student-page">
+    @await Html.PartialAsync("_Alerts")
+
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Quản lý sinh viên</h1>
+            <p>Tra cứu và cập nhật danh sách sinh viên ngành Công nghệ thông tin.</p>
+        </div>
+        <a class="btn btn-primary student-primary-button" asp-action="Create">
+            <span aria-hidden="true">＋</span> Thêm sinh viên
+        </a>
+    </section>
+
+    <section class="student-panel">
+        <div class="student-panel-heading">
+            <div>
+                <h2>Danh sách sinh viên</h2>
+                <p>Hiện có <strong>@Model.TotalCount</strong> sinh viên</p>
+            </div>
+            <form asp-action="Index" method="get" class="student-search-form">
+                <label class="visually-hidden" for="student-search">Tìm theo mã, họ tên hoặc lớp</label>
+                <span class="student-search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+                </span>
+                <input id="student-search" name="q" value="@Model.SearchTerm" class="form-control" placeholder="Tìm mã, họ tên hoặc lớp..." />
+                <button class="btn btn-outline-primary" type="submit">Tìm kiếm</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table student-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Mã sinh viên <span class="sort-indicator" aria-label="Sắp xếp tăng dần">↑</span></th>
+                        <th scope="col">Họ và tên</th>
+                        <th scope="col">Ngày sinh</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Lớp</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col" class="student-action-heading">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Students.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="student-empty">
+                                @if (Model.TotalCount == 0 && string.IsNullOrWhiteSpace(Model.SearchTerm))
+                                {
+                                    <strong>Chưa có sinh viên nào.</strong>
+                                    <span>Bắt đầu bằng cách thêm sinh viên mới vào hệ thống.</span>
+                                }
+                                else
+                                {
+                                    <strong>Không tìm thấy sinh viên phù hợp.</strong>
+                                    <span>Thử lại với mã sinh viên, họ tên hoặc lớp khác.</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var student in Model.Students)
+                        {
+                            <tr>
+                                <td><span class="student-code">@student.StudentCode</span></td>
+                                <td><span class="student-name">@student.FullName</span></td>
+                                <td>@student.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                                <td>@(string.IsNullOrWhiteSpace(student.Email) ? "—" : student.Email)</td>
+                                <td>@(string.IsNullOrWhiteSpace(student.ClassName) ? "—" : student.ClassName)</td>
+                                <td>
+                                    @if (student.IsActive)
+                                    {
+                                        <span class="student-status status-active"><i></i> Đang học</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="student-status status-inactive"><i></i> Đã nghỉ</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="student-actions">
+                                        <a class="student-action-link" asp-action="Edit" asp-route-id="@student.Id" aria-label="Sửa @student.FullName" title="Sửa thông tin">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" /></svg>
+                                        </a>
+                                        <a class="student-action-link student-delete-link" asp-action="Delete" asp-route-id="@student.Id" aria-label="Xóa @student.FullName" title="Xóa sinh viên">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="student-pagination">
+                <span>Trang @Model.PageNumber / @Model.TotalPages</span>
+                <nav aria-label="Phân trang danh sách sinh viên">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                            @if (Model.PageNumber == 1)
+                            {
+                                <span class="page-link" aria-hidden="true">‹</span>
+                            }
+                            else
+                            {
+                                <a class="page-link" asp-action="Index" asp-route-q="@Model.SearchTerm" asp-route-page="@(Model.PageNumber - 1)" aria-label="Trang trước">‹</a>
+                            }
+                        </li>
+                        @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.PageNumber ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-q="@Model.SearchTerm" asp-route-page="@pageNumber" aria-current="@(pageNumber == Model.PageNumber ? "page" : null)">@pageNumber</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                            @if (Model.PageNumber == Model.TotalPages)
+                            {
+                                <span class="page-link" aria-hidden="true">›</span>
+                            }
+                            else
+                            {
+                                <a class="page-link" asp-action="Index" asp-route-q="@Model.SearchTerm" asp-route-page="@(Model.PageNumber + 1)" aria-label="Trang sau">›</a>
+                            }
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </section>
+</div>

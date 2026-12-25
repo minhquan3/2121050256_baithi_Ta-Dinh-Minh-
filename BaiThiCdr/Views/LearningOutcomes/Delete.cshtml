@@ -1,0 +1,43 @@
+@model BaiThiCdr.ViewModels.LearningOutcomeDeleteViewModel
+
+<div class="student-page management-page student-form-page">
+    @await Html.PartialAsync("_TempDataAlerts")
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Xóa chuẩn đầu ra</h1>
+            <p>Xác nhận trước khi xóa chuẩn đầu ra khỏi hệ thống.</p>
+        </div>
+        <a class="btn btn-outline-secondary student-back-button" asp-action="Index">Quay lại danh sách</a>
+    </section>
+    <section class="student-panel delete-confirm-panel">
+        @if (Model.IsUsedByExam)
+        {
+            <div class="delete-warning" role="alert">
+                <span class="delete-warning-icon" aria-hidden="true">!</span>
+                <div><strong>Không thể xóa chuẩn đầu ra này</strong><p>Chuẩn đầu ra đã được sử dụng trong kỳ thi. Hãy giữ lại để bảo toàn liên kết dữ liệu.</p></div>
+            </div>
+        }
+        else
+        {
+            <div class="delete-warning delete-warning-caution" role="alert">
+                <span class="delete-warning-icon" aria-hidden="true">!</span>
+                <div><strong>Bạn có chắc chắn muốn xóa chuẩn đầu ra?</strong><p>Thao tác này không thể hoàn tác. Chuẩn đầu ra đang được kỳ thi sử dụng sẽ không được phép xóa.</p></div>
+            </div>
+        }
+        <dl class="student-delete-details">
+            <div><dt>Mã CĐR</dt><dd>@Model.LearningOutcome.OutcomeCode</dd></div>
+            <div><dt>Tên chuẩn đầu ra</dt><dd>@Model.LearningOutcome.OutcomeName</dd></div>
+            <div><dt>Điểm đạt</dt><dd>@Model.LearningOutcome.PassingScore.ToString("0.##") / 10</dd></div>
+        </dl>
+        <div class="student-form-actions">
+            <a class="btn btn-light" asp-action="Index">Hủy</a>
+            @if (!Model.IsUsedByExam)
+            {
+                <form asp-action="Delete" asp-route-id="@Model.LearningOutcome.Id" method="post">
+                    <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                </form>
+            }
+        </div>
+    </section>
+</div>

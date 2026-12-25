@@ -1,0 +1,27 @@
+@model BaiThiCdr.ViewModels.LearningOutcomeFormViewModel
+
+<div class="management-form-grid">
+    <div class="mb-3">
+        <label asp-for="OutcomeCode" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="OutcomeCode" class="form-control" autocomplete="off" placeholder="Ví dụ: CDR01" />
+        <span asp-validation-for="OutcomeCode" class="text-danger student-validation"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="OutcomeName" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="OutcomeName" class="form-control" placeholder="Nhập tên chuẩn đầu ra" />
+        <span asp-validation-for="OutcomeName" class="text-danger student-validation"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PassingScore" class="form-label"></label><span class="required-mark"> *</span>
+        <div class="input-group">
+            <input asp-for="PassingScore" class="form-control" type="number" min="0" max="10" step="0.01" />
+            <span class="input-group-text">/ 10</span>
+        </div>
+        <span asp-validation-for="PassingScore" class="text-danger student-validation"></span>
+        <div class="form-text">Điểm đạt phải từ 0 đến 10.</div>
+    </div>
+    <div class="mb-3 management-description-field">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả nội dung chuẩn đầu ra (không bắt buộc)"></textarea>
+    </div>
+</div>

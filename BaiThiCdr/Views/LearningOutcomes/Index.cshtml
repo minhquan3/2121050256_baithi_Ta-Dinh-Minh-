@@ -1,0 +1,76 @@
+@model BaiThiCdr.ViewModels.LearningOutcomeIndexViewModel
+
+<div class="student-page management-page">
+    @await Html.PartialAsync("_TempDataAlerts")
+
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Quản lý chuẩn đầu ra</h1>
+            <p>Danh mục chuẩn đầu ra ngành Công nghệ thông tin.</p>
+        </div>
+        <a class="btn btn-primary student-primary-button" asp-action="Create"><span aria-hidden="true">＋</span> Thêm chuẩn đầu ra</a>
+    </section>
+
+    <section class="student-panel">
+        <div class="student-panel-heading">
+            <div>
+                <h2>Danh sách chuẩn đầu ra</h2>
+                <p>Hiện có <strong>@Model.LearningOutcomes.Count</strong> chuẩn đầu ra</p>
+            </div>
+            <form asp-action="Index" method="get" class="student-search-form">
+                <label class="visually-hidden" for="outcome-search">Tìm theo mã hoặc tên chuẩn đầu ra</label>
+                <span class="student-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg></span>
+                <input id="outcome-search" name="q" value="@Model.SearchTerm" class="form-control" placeholder="Tìm mã hoặc tên CĐR..." />
+                <button class="btn btn-outline-primary" type="submit">Tìm kiếm</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table student-table management-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Mã CĐR</th>
+                        <th scope="col">Tên chuẩn đầu ra</th>
+                        <th scope="col">Mô tả</th>
+                        <th scope="col">Điểm đạt</th>
+                        <th scope="col" class="student-action-heading">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.LearningOutcomes.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="student-empty">
+                                <strong>@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "Chưa có chuẩn đầu ra nào." : "Không tìm thấy chuẩn đầu ra phù hợp.")</strong>
+                                <span>@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "Thêm chuẩn đầu ra để bắt đầu quản lý." : "Thử lại với mã hoặc tên khác.")</span>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var outcome in Model.LearningOutcomes)
+                        {
+                            <tr>
+                                <td><span class="student-code">@outcome.OutcomeCode</span></td>
+                                <td><span class="student-name">@outcome.OutcomeName</span></td>
+                                <td class="management-description">@(string.IsNullOrWhiteSpace(outcome.Description) ? "—" : outcome.Description)</td>
+                                <td><span class="passing-score">@outcome.PassingScore.ToString("0.##")</span></td>
+                                <td>
+                                    <div class="student-actions">
+                                        <a class="student-action-link" asp-action="Edit" asp-route-id="@outcome.Id" aria-label="Sửa @outcome.OutcomeCode" title="Sửa chuẩn đầu ra">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" /></svg>
+                                        </a>
+                                        <a class="student-action-link student-delete-link" asp-action="Delete" asp-route-id="@outcome.Id" aria-label="Xóa @outcome.OutcomeCode" title="Xóa chuẩn đầu ra">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

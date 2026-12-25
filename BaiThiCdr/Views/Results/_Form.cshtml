@@ -1,0 +1,47 @@
+@model BaiThiCdr.ViewModels.ResultFormViewModel
+
+@if (Model.ExamId.HasValue)
+{
+    <input asp-for="ExamId" type="hidden" />
+    <div class="selected-exam-summary">
+        <span class="selected-exam-icon" aria-hidden="true">▣</span>
+        <span><small>Kỳ thi đã chọn</small><strong>@Model.SelectedExamName</strong></span>
+    </div>
+
+    @if (Model.ExamOutcomes.Count == 0)
+    {
+        <div class="alert alert-warning">Kỳ thi này chưa được gán chuẩn đầu ra. Hãy cập nhật kỳ thi trước khi nhập kết quả.</div>
+    }
+
+    <div class="management-form-grid result-form-fields">
+        <div class="mb-3">
+            <label asp-for="ExamOutcomeId" class="form-label"></label><span class="required-mark"> *</span>
+            <select asp-for="ExamOutcomeId" asp-items="Model.ExamOutcomes" class="form-select">
+                <option value="">-- Chọn chuẩn đầu ra --</option>
+            </select>
+            <span asp-validation-for="ExamOutcomeId" class="text-danger student-validation"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="StudentId" class="form-label"></label><span class="required-mark"> *</span>
+            <select asp-for="StudentId" asp-items="Model.Students" class="form-select">
+                <option value="">-- Chọn sinh viên --</option>
+            </select>
+            <span asp-validation-for="StudentId" class="text-danger student-validation"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Score" class="form-label"></label><span class="required-mark"> *</span>
+            <div class="input-group">
+                <input asp-for="Score" class="form-control" type="number" min="0" max="10" step="0.01" placeholder="0.00" />
+                <span class="input-group-text">/ 10</span>
+            </div>
+            <span asp-validation-for="Score" class="text-danger student-validation"></span>
+        </div>
+    </div>
+    <div class="result-attempt-note">
+        Lần thi được hệ thống tự động xác định theo sinh viên và chuẩn đầu ra đã chọn. Điểm đạt được tính theo mức riêng của kỳ thi, nếu không có sẽ dùng điểm đạt mặc định của chuẩn đầu ra.
+    </div>
+}
+else
+{
+    <div class="alert alert-info result-pick-exam-note">Chọn kỳ thi ở bước trên để hiển thị các chuẩn đầu ra tương ứng.</div>
+}

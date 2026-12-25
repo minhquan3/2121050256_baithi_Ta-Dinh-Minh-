@@ -1,0 +1,80 @@
+@model BaiThiCdr.ViewModels.StudentResultLookupViewModel
+
+<div class="student-page public-lookup-page">
+    <section class="public-lookup-hero">
+        <div class="public-lookup-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 3.5h9l5 5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" /><path d="M14 3.5v5h5M8 13h8M8 17h5" /></svg>
+        </div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> SINH VIÊN HUMG</div>
+        <h1>Tra cứu kết quả thi</h1>
+        <p>Nhập mã sinh viên và ngày sinh để xem kết quả các kỳ thi đã công bố.</p>
+    </section>
+
+    <section class="student-panel public-lookup-panel">
+        <form asp-action="Lookup" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger student-validation-summary"></div>
+            <div class="public-lookup-fields">
+                <div class="mb-3">
+                    <label asp-for="StudentCode" class="form-label"></label>
+                    <input asp-for="StudentCode" class="form-control" autocomplete="username" placeholder="Ví dụ: 2821050001" />
+                    <span asp-validation-for="StudentCode" class="text-danger student-validation"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" autocomplete="bday" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger student-validation"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary student-primary-button public-lookup-submit">Tra cứu kết quả</button>
+        </form>
+        <div class="public-lookup-privacy">Thông tin kết quả của các kỳ thi chưa công bố sẽ không hiển thị.</div>
+    </section>
+
+    @if (Model.StudentName is not null)
+    {
+        <section class="student-panel public-results-panel">
+            <div class="student-panel-heading">
+                <div>
+                    <h2>Kết quả của @Model.StudentName</h2>
+                    <p>Mã sinh viên: <strong>@Model.StudentCode</strong></p>
+                </div>
+            </div>
+            @if (Model.Results.Count == 0)
+            {
+                <div class="public-no-results">Chưa có kết quả của sinh viên này trong các kỳ thi đã công bố.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table student-table management-table public-results-table align-middle mb-0">
+                        <thead>
+                            <tr><th scope="col">Kỳ thi</th><th scope="col">Mã CĐR</th><th scope="col">Tên chuẩn đầu ra</th><th scope="col">Điểm</th><th scope="col">Kết quả</th><th scope="col">Lần thi</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in Model.Results)
+                            {
+                                <tr>
+                                    <td><strong>@result.ExamName</strong><span class="result-secondary">@result.ExamCode · @result.ExamDate.ToString("dd/MM/yyyy")</span></td>
+                                    <td><span class="student-code">@result.OutcomeCode</span></td>
+                                    <td>@result.OutcomeName</td>
+                                    <td><span class="result-score">@result.Score.ToString("0.##")</span></td>
+                                    <td>
+                                        @if (result.IsPassed)
+                                        {
+                                            <span class="student-status status-active"><i></i> Đạt</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="student-status status-inactive"><i></i> Chưa đạt</span>
+                                        }
+                                    </td>
+                                    <td>Lần @result.AttemptNumber</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>

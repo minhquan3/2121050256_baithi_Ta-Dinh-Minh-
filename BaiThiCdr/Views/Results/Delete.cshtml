@@ -1,0 +1,31 @@
+@model BaiThiCdr.ViewModels.ResultDeleteViewModel
+
+<div class="student-page management-page student-form-page">
+    @await Html.PartialAsync("_TempDataAlerts")
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Xóa kết quả thi</h1>
+            <p>Xác nhận trước khi xóa kết quả này khỏi hệ thống.</p>
+        </div>
+        <a class="btn btn-outline-secondary student-back-button" asp-action="Index">Quay lại danh sách</a>
+    </section>
+    <section class="student-panel delete-confirm-panel">
+        <div class="delete-warning delete-warning-caution" role="alert">
+            <span class="delete-warning-icon" aria-hidden="true">!</span>
+            <div><strong>Bạn có chắc chắn muốn xóa kết quả này?</strong><p>Thao tác này không thể hoàn tác. Lần thi đã lưu sẽ bị xóa khỏi lịch sử kết quả.</p></div>
+        </div>
+        <dl class="student-delete-details">
+            <div><dt>Sinh viên</dt><dd>@Model.Result.StudentCode — @Model.Result.StudentName</dd></div>
+            <div><dt>Kỳ thi</dt><dd>@Model.Result.ExamCode — @Model.Result.ExamName</dd></div>
+            <div><dt>Chuẩn đầu ra</dt><dd>@Model.Result.OutcomeCode — @Model.Result.OutcomeName</dd></div>
+            <div><dt>Điểm / lần thi</dt><dd>@Model.Result.Score.ToString("0.##") / 10 — Lần @Model.Result.AttemptNumber</dd></div>
+        </dl>
+        <div class="student-form-actions">
+            <a class="btn btn-light" asp-action="Index">Hủy</a>
+            <form asp-action="Delete" asp-route-id="@Model.Result.Id" method="post">
+                <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            </form>
+        </div>
+    </section>
+</div>

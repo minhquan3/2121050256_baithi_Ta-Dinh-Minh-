@@ -1,0 +1,53 @@
+@model BaiThiCdr.ViewModels.StudentFormViewModel
+
+<div class="student-form-grid">
+    @if (!string.IsNullOrWhiteSpace(Model.StudentCode))
+    {
+        <div class="mb-3">
+            <label class="form-label">Mã sinh viên</label>
+            <div class="form-control student-readonly-code">@Model.StudentCode</div>
+            <div class="form-text">Mã sinh viên được quản lý tự động và không thể thay đổi.</div>
+        </div>
+    }
+    else
+    {
+        <div class="mb-3 student-code-note">
+            <label class="form-label">Mã sinh viên</label>
+            <div class="student-code-placeholder">
+                <span class="student-auto-icon" aria-hidden="true">✦</span>
+                Hệ thống sẽ tự động cấp mã khi lưu
+            </div>
+            <div class="form-text">Mã được tạo tuần tự theo danh sách sinh viên hiện có.</div>
+        </div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Nhập họ và tên sinh viên" />
+        <span asp-validation-for="FullName" class="text-danger student-validation"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DateOfBirth" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="DateOfBirth" type="date" class="form-control" />
+        <span asp-validation-for="DateOfBirth" class="text-danger student-validation"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="ten@vidu.edu.vn" />
+        <span asp-validation-for="Email" class="text-danger student-validation"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ClassName" class="form-label"></label>
+        <input asp-for="ClassName" class="form-control" placeholder="Ví dụ: CNTT K68" />
+        <span asp-validation-for="ClassName" class="text-danger student-validation"></span>
+    </div>
+</div>
+
+<div class="form-check student-active-check">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+    <div class="form-text">Bỏ chọn nếu sinh viên không còn trạng thái đang học.</div>
+</div>

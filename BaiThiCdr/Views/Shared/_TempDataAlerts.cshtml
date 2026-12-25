@@ -1,0 +1,14 @@
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success management-alert" role="alert">
+        <span>@successMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger management-alert" role="alert">
+        <span>@errorMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}

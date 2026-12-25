@@ -1,0 +1,75 @@
+@model BaiThiCdr.ViewModels.ExamFormViewModel
+
+<div class="management-form-grid">
+    <div class="mb-3">
+        <label asp-for="ExamCode" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="ExamCode" class="form-control" autocomplete="off" placeholder="Ví dụ: CDR-CNTT-2026-01" />
+        <span asp-validation-for="ExamCode" class="text-danger student-validation"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ExamName" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="ExamName" class="form-control" placeholder="Nhập tên kỳ thi" />
+        <span asp-validation-for="ExamName" class="text-danger student-validation"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ExamDate" class="form-label"></label><span class="required-mark"> *</span>
+        <input asp-for="ExamDate" type="date" class="form-control" />
+        <span asp-validation-for="ExamDate" class="text-danger student-validation"></span>
+    </div>
+    <div class="mb-3 management-description-field">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Mô tả kỳ thi (không bắt buộc)"></textarea>
+    </div>
+</div>
+
+<section class="exam-outcome-picker" aria-labelledby="outcome-picker-title">
+    <div class="exam-outcome-picker-heading">
+        <div>
+            <h3 id="outcome-picker-title">Chuẩn đầu ra được đánh giá <span class="required-mark">*</span></h3>
+            <p>Chọn một hoặc nhiều chuẩn đầu ra áp dụng cho kỳ thi.</p>
+        </div>
+        <span class="exam-selection-count">@Model.SelectedLearningOutcomeIds.Count đã chọn</span>
+    </div>
+
+    @if (Model.AvailableLearningOutcomes.Count == 0)
+    {
+        <div class="alert alert-warning exam-no-outcomes">
+            Chưa có chuẩn đầu ra. <a asp-controller="LearningOutcomes" asp-action="Create">Thêm chuẩn đầu ra</a> trước khi tạo kỳ thi.
+        </div>
+    }
+    else
+    {
+        <div class="exam-outcome-options">
+            @foreach (var outcome in Model.AvailableLearningOutcomes)
+            {
+                var isSelected = Model.SelectedLearningOutcomeIds.Contains(outcome.Id);
+                <label class="exam-outcome-option @(outcome.IsLockedByResults ? "outcome-locked" : "")">
+                    @if (outcome.IsLockedByResults)
+                    {
+                        <input type="checkbox" checked disabled />
+                        <input type="hidden" name="SelectedLearningOutcomeIds" value="@outcome.Id" />
+                    }
+                    else
+                    {
+                        <input type="checkbox" name="SelectedLearningOutcomeIds" value="@outcome.Id" checked="@isSelected" />
+                    }
+                    <span class="exam-outcome-option-copy">
+                        <strong>@outcome.OutcomeCode <span>·</span> @outcome.OutcomeName</strong>
+                        <small>Điểm đạt mặc định: @outcome.PassingScore.ToString("0.##") / 10</small>
+                    </span>
+                    @if (outcome.IsLockedByResults)
+                    {
+                        <span class="outcome-lock-badge">Đã có kết quả</span>
+                    }
+                </label>
+            }
+        </div>
+    }
+    <span asp-validation-for="SelectedLearningOutcomeIds" class="text-danger student-validation"></span>
+</section>
+
+<div class="form-check student-active-check exam-publish-check">
+    <input asp-for="IsPublished" class="form-check-input" />
+    <label asp-for="IsPublished" class="form-check-label"></label>
+    <div class="form-text">Nếu chọn, kỳ thi sẽ được công bố ngay sau khi lưu.</div>
+</div>

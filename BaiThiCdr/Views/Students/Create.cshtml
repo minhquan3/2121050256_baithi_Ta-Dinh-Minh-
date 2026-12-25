@@ -1,0 +1,31 @@
+@model BaiThiCdr.ViewModels.StudentFormViewModel
+
+<div class="student-page student-form-page">
+    @await Html.PartialAsync("_Alerts")
+
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Thêm sinh viên</h1>
+            <p>Nhập thông tin sinh viên mới vào hệ thống.</p>
+        </div>
+        <a class="btn btn-outline-secondary student-back-button" asp-action="Index">Quay lại danh sách</a>
+    </section>
+
+    <section class="student-panel student-form-panel">
+        <div class="student-panel-heading">
+            <div>
+                <h2>Thông tin sinh viên</h2>
+                <p>Các trường có dấu <span class="required-mark">*</span> là bắt buộc.</p>
+            </div>
+        </div>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger student-validation-summary"></div>
+            <partial name="_StudentForm" model="Model" />
+            <div class="student-form-actions">
+                <a class="btn btn-light" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-primary student-primary-button">Lưu sinh viên</button>
+            </div>
+        </form>
+    </section>
+</div>

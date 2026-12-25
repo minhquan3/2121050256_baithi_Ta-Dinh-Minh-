@@ -1,0 +1,107 @@
+@model BaiThiCdr.ViewModels.ExamIndexViewModel
+
+<div class="student-page management-page">
+    @await Html.PartialAsync("_TempDataAlerts")
+
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Quản lý kỳ thi</h1>
+            <p>Quản lý lịch thi và các chuẩn đầu ra được đánh giá.</p>
+        </div>
+        <a class="btn btn-primary student-primary-button" asp-action="Create"><span aria-hidden="true">＋</span> Thêm kỳ thi</a>
+    </section>
+
+    <section class="student-panel">
+        <div class="student-panel-heading">
+            <div>
+                <h2>Danh sách kỳ thi</h2>
+                <p>Hiện có <strong>@Model.Exams.Count</strong> kỳ thi</p>
+            </div>
+            <form asp-action="Index" method="get" class="student-search-form">
+                <label class="visually-hidden" for="exam-search">Tìm theo mã hoặc tên kỳ thi</label>
+                <span class="student-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg></span>
+                <input id="exam-search" name="q" value="@Model.SearchTerm" class="form-control" placeholder="Tìm mã hoặc tên kỳ thi..." />
+                <button class="btn btn-outline-primary" type="submit">Tìm kiếm</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table student-table management-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Mã kỳ thi</th>
+                        <th scope="col">Tên kỳ thi</th>
+                        <th scope="col">Ngày thi</th>
+                        <th scope="col">Chuẩn đầu ra</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col" class="student-action-heading">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Exams.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="student-empty">
+                                <strong>@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "Chưa có kỳ thi nào." : "Không tìm thấy kỳ thi phù hợp.")</strong>
+                                <span>@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "Thêm kỳ thi để bắt đầu quản lý." : "Thử lại với mã hoặc tên khác.")</span>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var exam in Model.Exams)
+                        {
+                            <tr>
+                                <td><span class="student-code">@exam.ExamCode</span></td>
+                                <td><span class="student-name">@exam.ExamName</span></td>
+                                <td>@exam.ExamDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <div class="exam-outcome-list">
+                                        @foreach (var examOutcome in exam.ExamOutcomes.OrderBy(link => link.LearningOutcome.OutcomeCode))
+                                        {
+                                            <span class="exam-outcome-chip" title="@examOutcome.LearningOutcome.OutcomeName">@examOutcome.LearningOutcome.OutcomeCode</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (exam.IsPublished)
+                                    {
+                                        <span class="student-status status-active"><i></i> Đã công bố</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="student-status status-inactive"><i></i> Chưa công bố</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="student-actions">
+                                        <a class="student-action-link" asp-action="Edit" asp-route-id="@exam.Id" aria-label="Sửa @exam.ExamCode" title="Sửa kỳ thi">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" /></svg>
+                                        </a>
+                                        <form asp-action="TogglePublication" asp-route-id="@exam.Id" method="post" class="inline-action-form">
+                                            <input type="hidden" name="q" value="@Model.SearchTerm" />
+                                            <button class="student-action-link exam-toggle-link" type="submit" title="@(exam.IsPublished ? "Ngừng công bố" : "Công bố")" aria-label="@(exam.IsPublished ? "Ngừng công bố" : "Công bố") kỳ thi @exam.ExamCode">
+                                                @if (exam.IsPublished)
+                                                {
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.5" /><path d="m5 5 14 14" /></svg>
+                                                }
+                                                else
+                                                {
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                                                }
+                                            </button>
+                                        </form>
+                                        <a class="student-action-link student-delete-link" asp-action="Delete" asp-route-id="@exam.Id" aria-label="Xóa @exam.ExamCode" title="Xóa kỳ thi">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3" /></svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

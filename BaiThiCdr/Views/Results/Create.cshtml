@@ -1,0 +1,40 @@
+@model BaiThiCdr.ViewModels.ResultFormViewModel
+
+<div class="student-page management-page student-form-page">
+    @await Html.PartialAsync("_TempDataAlerts")
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Nhập kết quả thi</h1>
+            <p>Ghi nhận điểm thi và hệ thống tự tính trạng thái đạt.</p>
+        </div>
+        <a class="btn btn-outline-secondary student-back-button" asp-action="Index">Quay lại danh sách</a>
+    </section>
+
+    <section class="student-panel student-form-panel result-form-panel">
+        <div class="student-panel-heading"><div><h2>Chọn kỳ thi</h2><p>Chọn kỳ thi trước để tải đúng danh sách chuẩn đầu ra.</p></div></div>
+        <form asp-action="Create" method="get" class="result-exam-picker">
+            <label for="create-exam-picker" class="form-label">Kỳ thi</label>
+            <select id="create-exam-picker" name="examId" class="form-select">
+                <option value="">-- Chọn kỳ thi --</option>
+                @foreach (var exam in Model.Exams)
+                {
+                    <option value="@exam.Value" selected="@(exam.Value == Model.ExamId?.ToString())">@exam.Text</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-primary">Chọn kỳ thi</button>
+        </form>
+    </section>
+
+    <section class="student-panel student-form-panel result-form-panel">
+        <div class="student-panel-heading"><div><h2>Thông tin kết quả</h2><p>Các trường có dấu <span class="required-mark">*</span> là bắt buộc.</p></div></div>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger student-validation-summary"></div>
+            <partial name="_Form" model="Model" />
+            <div class="student-form-actions">
+                <a class="btn btn-light" asp-action="Index">Hủy</a>
+                <button type="submit" class="btn btn-primary student-primary-button" disabled="@(!Model.ExamId.HasValue || Model.ExamOutcomes.Count == 0)">Lưu kết quả</button>
+            </div>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,53 @@
+@model BaiThiCdr.ViewModels.StudentDeleteViewModel
+
+<div class="student-page student-form-page">
+    @await Html.PartialAsync("_Alerts")
+
+    <section class="student-page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> DỮ LIỆU ĐÀO TẠO</div>
+            <h1>Xóa sinh viên</h1>
+            <p>Xác nhận trước khi xóa hồ sơ khỏi hệ thống.</p>
+        </div>
+        <a class="btn btn-outline-secondary student-back-button" asp-action="Index">Quay lại danh sách</a>
+    </section>
+
+    <section class="student-panel delete-confirm-panel">
+        @if (Model.HasResults)
+        {
+            <div class="delete-warning" role="alert">
+                <span class="delete-warning-icon" aria-hidden="true">!</span>
+                <div>
+                    <strong>Không thể xóa sinh viên này</strong>
+                    <p>Sinh viên đã có kết quả thi liên quan. Dữ liệu kết quả được giữ nguyên để bảo toàn lịch sử thi.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="delete-warning delete-warning-caution" role="alert">
+                <span class="delete-warning-icon" aria-hidden="true">!</span>
+                <div>
+                    <strong>Bạn có chắc chắn muốn xóa sinh viên?</strong>
+                    <p>Thao tác này không thể hoàn tác. Sinh viên có kết quả thi liên quan sẽ không được phép xóa.</p>
+                </div>
+            </div>
+        }
+
+        <dl class="student-delete-details">
+            <div><dt>Mã sinh viên</dt><dd>@Model.Student.StudentCode</dd></div>
+            <div><dt>Họ và tên</dt><dd>@Model.Student.FullName</dd></div>
+            <div><dt>Lớp</dt><dd>@(string.IsNullOrWhiteSpace(Model.Student.ClassName) ? "—" : Model.Student.ClassName)</dd></div>
+        </dl>
+
+        <div class="student-form-actions">
+            <a class="btn btn-light" asp-action="Index">Hủy</a>
+            @if (!Model.HasResults)
+            {
+                <form asp-action="Delete" asp-route-id="@Model.Student.Id" method="post">
+                    <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                </form>
+            }
+        </div>
+    </section>
+</div>

@@ -1,0 +1,189 @@
+@model BaiThiCdr.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+    var failedResultCount = Model.ResultCount - Model.PassedResultCount;
+    var passRate = Model.ResultCount == 0
+        ? 0
+        : (int)Math.Round(Model.PassedResultCount * 100d / Model.ResultCount);
+}
+
+<div class="dashboard-page">
+    <section class="welcome-row">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> HỆ THỐNG QUẢN LÝ ĐÀO TẠO</div>
+            <h1>Xin chào, Quản trị viên <span class="wave" aria-hidden="true">👋</span></h1>
+            <p class="welcome-description">Theo dõi tình hình thi và kết quả chuẩn đầu ra ngành Công nghệ thông tin.</p>
+        </div>
+        <a class="btn btn-primary dashboard-primary-button" asp-controller="Results" asp-action="Create">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Nhập kết quả
+        </a>
+    </section>
+
+    <div class="sample-notice" role="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+        <span><strong>Dữ liệu hệ thống:</strong> thống kê trên trang được truy xuất trực tiếp từ cơ sở dữ liệu.</span>
+    </div>
+
+    <section class="stat-grid" aria-label="Thống kê tổng quan">
+        <article class="stat-card" id="tong-quan-sinh-vien">
+            <div class="stat-card-top">
+                <span class="stat-icon stat-icon-blue">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1a5.5 5.5 0 0 1 5.5 5.5V20H3ZM16 5a3.5 3.5 0 0 1 0 6.5M17 14a5.5 5.5 0 0 1 4 5.3V20h-3" /></svg>
+                </span>
+                <span class="stat-trend">Trong hệ thống</span>
+            </div>
+            <p class="stat-label">Tổng số sinh viên</p>
+            <div class="stat-value">@Model.StudentCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</div>
+            <p class="stat-footnote">Sinh viên trong hệ thống</p>
+        </article>
+
+        <article class="stat-card" id="tong-quan-chuan-dau-ra">
+            <div class="stat-card-top">
+                <span class="stat-icon stat-icon-violet">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h9l5 5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" /><path d="M14 3.5v5h5M8 13h8M8 17h5" /></svg>
+                </span>
+                <span class="stat-trend">Đang áp dụng</span>
+            </div>
+            <p class="stat-label">Chuẩn đầu ra</p>
+            <div class="stat-value">@Model.LearningOutcomeCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</div>
+            <p class="stat-footnote">Chuẩn đầu ra ngành CNTT</p>
+        </article>
+
+        <article class="stat-card" id="tong-quan-ky-thi">
+            <div class="stat-card-top">
+                <span class="stat-icon stat-icon-amber">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6" /></svg>
+                </span>
+                <span class="stat-trend stat-trend-neutral">Toàn bộ kỳ thi</span>
+            </div>
+            <p class="stat-label">Tổng số kỳ thi</p>
+            <div class="stat-value">@Model.ExamCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</div>
+            <p class="stat-footnote">Kỳ thi trong hệ thống</p>
+        </article>
+
+        <article class="stat-card" id="ket-qua-thi">
+            <div class="stat-card-top">
+                <span class="stat-icon stat-icon-green">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.8a1.8 1.8 0 0 1 1.8-1.8h12.4A1.8 1.8 0 0 1 20 5.8v13.7H4Z" /><path d="M8 9h8M8 13h3M15 13l1.5 1.5L19 12" /></svg>
+                </span>
+                <span class="stat-trend">Đã ghi nhận</span>
+            </div>
+            <p class="stat-label">Kết quả đã nhập</p>
+            <div class="stat-value">@Model.ResultCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</div>
+            <p class="stat-footnote">Lượt kết quả thi</p>
+        </article>
+    </section>
+
+    <section class="dashboard-grid">
+        <article class="panel result-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Kết quả thi</h2>
+                    <p>Tỷ lệ đạt và chưa đạt tổng hợp</p>
+                </div>
+                <span class="panel-period">Tất cả kỳ thi</span>
+            </div>
+            <div class="result-chart-layout">
+                <div class="donut-chart" style="--pass-rate: @passRate%;" role="img" aria-label="Biểu đồ kết quả: @passRate phần trăm đạt, @(100 - passRate) phần trăm chưa đạt">
+                    <div class="donut-center">
+                        <strong>@passRate%</strong>
+                        <span>Đạt</span>
+                    </div>
+                </div>
+                <div class="result-legend">
+                    <div class="legend-item">
+                        <span class="legend-label"><i class="legend-dot passed"></i> Đạt</span>
+                        <strong>@Model.PassedResultCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) <small>(@passRate%)</small></strong>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-label"><i class="legend-dot failed"></i> Chưa đạt</span>
+                        <strong>@failedResultCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) <small>(@(100 - passRate)%)</small></strong>
+                    </div>
+                    <div class="legend-total">
+                        <span>Tổng kết quả</span>
+                        <strong>@Model.ResultCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-footnote"><span class="chart-footnote-dot"></span> Tổng hợp từ kết quả đã lưu trong hệ thống</div>
+        </article>
+
+        <article class="panel exams-panel" id="ky-thi-gan-day">
+            <div class="panel-heading">
+                <div>
+                    <h2>Kỳ thi gần đây</h2>
+                    <p>Các kỳ thi được cập nhật mới nhất</p>
+                </div>
+                <a class="panel-text-link" asp-controller="Exams" asp-action="Index">Xem tất cả <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table exam-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Kỳ thi</th>
+                            <th scope="col">Ngày thi</th>
+                            <th scope="col">Kết quả</th>
+                            <th scope="col">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentExams.Count == 0)
+                        {
+                            <tr><td colspan="4" class="student-empty"><strong>Chưa có kỳ thi.</strong><span>Danh sách sẽ hiển thị sau khi có dữ liệu.</span></td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var exam in Model.RecentExams)
+                            {
+                                <tr>
+                                    <td><strong>@exam.ExamName</strong><span>@exam.ExamCode</span></td>
+                                    <td>@exam.ExamDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@exam.ResultCount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</td>
+                                    <td>
+                                        @if (exam.IsPublished)
+                                        {
+                                            <span class="status-badge status-published"><i></i> Đã công bố</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-badge status-review"><i></i> Chưa công bố</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+
+    <section class="panel quick-access-panel" id="truy-cap-nhanh">
+        <div class="panel-heading">
+            <div><h2>Truy cập nhanh</h2><p>Đi đến các khu vực quản lý thường dùng</p></div>
+        </div>
+        <div class="quick-access-grid">
+            <a class="quick-access-card" asp-controller="Students" asp-action="Index">
+                <span class="quick-access-icon quick-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1a5.5 5.5 0 0 1 5.5 5.5V20H3Z" /><path d="M16 5a3.5 3.5 0 0 1 0 6.5M17 14a5.5 5.5 0 0 1 4 5.3V20h-3" /></svg></span>
+                <span><strong>Quản lý sinh viên</strong><small>Danh sách và thông tin sinh viên</small></span><span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-access-card" asp-controller="LearningOutcomes" asp-action="Index">
+                <span class="quick-access-icon quick-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h9l5 5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" /><path d="M14 3.5v5h5M8 13h8M8 17h5" /></svg></span>
+                <span><strong>Chuẩn đầu ra</strong><small>Danh mục chuẩn đầu ra ngành</small></span><span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-access-card" asp-controller="Exams" asp-action="Index">
+                <span class="quick-access-icon quick-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6" /></svg></span>
+                <span><strong>Quản lý kỳ thi</strong><small>Thông tin kỳ thi chuẩn đầu ra</small></span><span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-access-card" asp-controller="Results" asp-action="Index">
+                <span class="quick-access-icon quick-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.8a1.8 1.8 0 0 1 1.8-1.8h12.4A1.8 1.8 0 0 1 20 5.8v13.7H4Z" /><path d="M8 9h8M8 13h3M15 13l1.5 1.5L19 12" /></svg></span>
+                <span><strong>Quản lý kết quả</strong><small>Nhập và cập nhật kết quả thi</small></span><span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="quick-access-card" asp-controller="Results" asp-action="Lookup">
+                <span class="quick-access-icon quick-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5M8 10.8h5.5M10.8 8v5.5" /></svg></span>
+                <span><strong>Tra cứu kết quả</strong><small>Dành cho sinh viên, không cần đăng nhập</small></span><span class="quick-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+</div>

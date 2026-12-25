@@ -1,0 +1,30 @@
+# .NET build output
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+**/artifacts/
+**/publish/
+
+# IDE and temporary files
+*.user
+*.suo
+*.cache
+*.tmp
+*.log
+*.bak
+*.pdb
+Thumbs.db
+.DS_Store
+
+# Local secrets and certificates
+**/.env
+**/.env.*
+**/secrets*.json
+**/*.pfx
+**/*.p12
+**/*.key
+**/*.pem
+
+# Agent runtime hooks are machine/tooling-specific
+**/.github/modernize/.runtime/
